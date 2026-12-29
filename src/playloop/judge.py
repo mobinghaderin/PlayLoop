@@ -28,7 +28,8 @@ WATER = {"water", "flood", "flooding", "tide", "wave", "waves", "leak", "leaky",
 
 def alike(a: str, b: str) -> bool:
     """Two options that a stranger could fairly use for the same picture."""
-    x, y = set(a.lower().split()), set(b.lower().split())
+    plain = {"rising", "creeping", "giant", "angry", "of", "the"}
+    x, y = set(a.lower().split()) - plain, set(b.lower().split()) - plain
     return bool(x & y) or bool(x & WATER and y & WATER)
 
 

@@ -150,7 +150,9 @@ def behaviour_problems(result: dict) -> list[str]:
         if r["face"] > 0.45:
             out.append(f"{where} it hides the hero's face at danger 0.4 ({r['face']:.0%} covered)")
         if r["end"] > 0.8:
-            out.append(f"{where} it swallows the hero's face at danger 1 ({r['end']:.0%} covered); stop just short of it")
+            out.append(
+                f"{where} it swallows the hero's face at danger 1 ({r['end']:.0%} covered); stop just short of it"
+            )
         if r["top"] > 0.45:
             out.append(f"{where} it hides the headline at danger 1 ({r['top']:.0%} of the top band covered)")
         if r["motion"] < 0.01:
