@@ -41,14 +41,23 @@ def problems(c: Concept, book: Playbook, used: list[str]) -> list[str]:
     for old in used:
         if words & set(re.findall(r"[a-z]+", old.lower())):
             out.append(f"threat '{c.threat}' is too close to '{old}', which is already used")
-    if re.search(r"\b(otto|otter|people|person|man|woman|child|character)\b", c.background_prompt, re.I):
-        out.append("background_prompt must describe an empty place: remove any character")
+    if len(c.threat.split()) > 3:
+        out.append("threat must be 1 to 3 words")
     return out
 
 
-def schema() -> dict:
+def empty_place(prompt: str) -> str:
+    """Drop any clause that mentions someone: image models draw what is named, even after "no"."""
+    clauses = re.split(r"(?<=[.,;])\s+", prompt)
+    who = re.compile(r"\b(otto|otters?|people|persons?|m[ae]n|wom[ae]n|child(ren)?|characters?|animals?|text)\b", re.I)
+    return " ".join(c for c in clauses if not who.search(c)).strip(" ,;") or "a quiet harbour by a lighthouse"
+
+
+def schema(limits: dict[str, int]) -> dict:
     s = Concept.model_json_schema()
     s["required"] = list(s["properties"])
+    for field, limit in limits.items():
+        s["properties"][field]["maxLength"] = limit
     return s
 
 
@@ -70,13 +79,13 @@ def propose(llm: LLM, brief: Brief, book: Playbook, used: list[str], attempts: i
     lines.append("\nWrite one concept.")
     prompt, feedback, last = "\n".join(lines), "", ""
     for n in range(1, attempts + 1):
-        last = llm.ask(SYSTEM, prompt + feedback, schema=schema())
+        last = llm.ask(SYSTEM, prompt + feedback, schema=schema(book.limits))
         try:
             concept = Concept.model_validate(parse_json(last))
             issues = problems(concept, book, used)
         except (ValueError, ValidationError) as exc:
             issues = [str(exc)[:600]]
         if not issues:
-            return concept, n
+            return concept.model_copy(update={"background_prompt": empty_place(concept.background_prompt)}), n
         feedback = "\n\nYour last answer was:\n" + last + "\nFix these problems:\n- " + "\n- ".join(issues)
     raise ValueError(f"no valid concept after {attempts} attempts: {issues}")

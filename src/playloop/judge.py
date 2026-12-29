@@ -23,6 +23,15 @@ SCHEMA = {
 }
 
 
+WATER = {"water", "flood", "flooding", "tide", "wave", "waves", "leak", "leaky", "rain"}
+
+
+def alike(a: str, b: str) -> bool:
+    """Two options that a stranger could fairly use for the same picture."""
+    x, y = set(a.lower().split()), set(b.lower().split())
+    return bool(x & y) or bool(x & WATER and y & WATER)
+
+
 def comprehension(llm: LLM, frame: bytes, threat: str, others: list[str]) -> dict:
     from PIL import Image
 
@@ -30,7 +39,7 @@ def comprehension(llm: LLM, frame: bytes, threat: str, others: list[str]) -> dic
     im.thumbnail((512, 768))
     buf = io.BytesIO()
     im.save(buf, "PNG")
-    options = sorted({threat, *others, "nothing dangerous"})
+    options = sorted({threat, *(o for o in others if not alike(o, threat)), "nothing dangerous"})
     ask = "What is happening, and which of these is the danger to the character? Options: " + "; ".join(options)
     answer = parse_json(llm.ask(SYSTEM, ask, schema=SCHEMA, image=buf.getvalue()))
     got = str(answer.get("danger", "")).strip().lower()

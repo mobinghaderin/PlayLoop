@@ -59,7 +59,7 @@
 
   // ---- round -------------------------------------------------------------------------------
   function round() {
-    board = new C.Board(L.cols, L.rows, L.kinds, seed);
+    board = new C.Board(L.cols, L.rows, L.kinds, seed, L.goal_kind);
     peril = new C.Peril(L);
     tiles = new Map(); parts = []; floats = []; busy = 0; drag = null; shake = 0; idle = 0;
     sync(true); go("play"); log("start");

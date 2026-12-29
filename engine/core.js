@@ -13,7 +13,7 @@
   }
 
   class Board {
-    constructor(cols, rows, kinds, seed) {
+    constructor(cols, rows, kinds, seed, goal) {
       Object.assign(this, { cols, rows, kinds, rand: rng(seed), nextId: 1 });
       do {
         this.g = [];
@@ -29,7 +29,12 @@
             this.g[r].push(this.cell(k));
           }
         }
-      } while (this.moves().length < 3);
+      } while (!this.opens(goal));
+    }
+    // The first board always offers a goal match, so the opening hint teaches the right move.
+    opens(goal) {
+      const m = this.moves();
+      return m.length >= 3 && (goal === undefined || m.some((x) => x.kinds.includes(goal)));
     }
     kind() { return Math.floor(this.rand() * this.kinds); }
     cell(k) { return { id: this.nextId++, k, blast: false }; }
@@ -143,7 +148,7 @@
   function simulate(level, { games = 200, skill = 0.6, think = 1.5, seed = 1 } = {}) {
     let wins = 0, time = 0;
     for (let i = 0; i < games; i++) {
-      const b = new Board(level.cols, level.rows, level.kinds, seed + i * 7919);
+      const b = new Board(level.cols, level.rows, level.kinds, seed + i * 7919, level.goal_kind);
       const p = new Peril(level), rand = rng(seed + i);
       let t = 0;
       while (!p.over) {

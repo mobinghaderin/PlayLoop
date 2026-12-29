@@ -151,7 +151,7 @@
     g.addColorStop(0, p.sky_top); g.addColorStop(1, p.sky_bottom);
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     c.fillStyle = "rgba(255,255,255,.12)";
-    for (let i = 0; i < 5; i++) { const x = ((i * 0.27 + t * 0.008) % 1.2) * w - w * 0.1, y = h * (0.12 + (i % 3) * 0.1); for (const [a, b, r] of [[0, 0, 0.07], [0.06, -0.02, 0.06], [0.12, 0, 0.05]]) { c.beginPath(); c.arc(x + a * w, y + b * h, r * w, 0, 7); c.fill(); } }
+    for (let i = 0; i < 5; i++) { const x = ((i * 0.27 + t * 0.008) % 1.2) * w - w * 0.1, y = h * (0.12 + (i % 3) * 0.1); c.beginPath(); for (const [a, b, r] of [[0, 0, 0.07], [0.06, -0.02, 0.06], [0.12, 0, 0.05]]) { c.moveTo(x + a * w + r * w, y + b * h); c.arc(x + a * w, y + b * h, r * w, 0, 7); } c.fill(); }
     c.fillStyle = p.accent; c.globalAlpha = 0.35;
     c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * 0.62); c.quadraticCurveTo(w * 0.25, h * 0.46, w * 0.5, h * 0.66); c.quadraticCurveTo(w * 0.78, h * 0.5, w, h * 0.6); c.lineTo(w, h); c.fill();
     c.globalAlpha = 1;

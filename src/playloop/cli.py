@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import defects, images, pipeline, qa, review
+from . import defects, images, pipeline, qa, review, site
 from .build import ROOT
 from .llm import connect
 from .playbook import Brief, Playbook, add_lesson, load
@@ -24,6 +24,9 @@ def main() -> None:
     m.add_argument("--images", action="store_true", help="paint backdrops with a local diffusion model")
     m.add_argument("--seed", type=int, default=1)
     m.add_argument("run", type=Path)
+    pa = sub.add_parser("paint", help="paint backdrops for creatives that have none")
+    pa.add_argument("--seed", type=int, default=1)
+    pa.add_argument("run", type=Path)
     t = sub.add_parser("test", help="run the QA bot, and the blind test if a vision model is given")
     t.add_argument("--viewer", help="vision model for the blind test")
     t.add_argument("run", type=Path)
@@ -40,6 +43,10 @@ def main() -> None:
     d.add_argument("--workers", type=int, default=3)
     d.add_argument("--out", type=Path, default=Path("bench.json"))
     d.add_argument("creative", type=Path)
+    s = sub.add_parser("site", help="build the public demo page")
+    s.add_argument("--bench", type=Path, default=ROOT / "examples/bench.json")
+    s.add_argument("--out", type=Path, default=ROOT / "docs")
+    s.add_argument("run", type=Path)
     a = p.parse_args()
     book = load(a.playbook, Playbook)
 
@@ -52,6 +59,8 @@ def main() -> None:
     elif a.cmd == "export":
         files = review.export(a.run, a.out)
         print("\n".join(map(str, files)) or "nothing is approved yet")
+    elif a.cmd == "site":
+        print(f"{site.build(a.run, a.bench, a.out)} playable ads published to {a.out}")
     elif a.cmd == "make":
         brief = load(a.brief, Brief)
         llm = connect(a.model)
@@ -66,6 +75,14 @@ def main() -> None:
                     used.append(c.concept.threat)
                 except ValueError as exc:
                     print(f"  skipped: {exc}", flush=True)
+    elif a.cmd == "paint":
+        painter = images.Painter()
+        for i, f in enumerate(pipeline.folders(a.run)):
+            creative = pipeline.load(f)
+            if not creative.background:
+                pipeline.paint(painter, creative, f, a.seed * 1000 + i * 10)
+                pipeline.save(creative, f)
+                print(f"{f.name}: {creative.provenance['background']}", flush=True)
     elif a.cmd == "test":
         viewer = connect(a.viewer) if a.viewer else None
         found = pipeline.folders(a.run)

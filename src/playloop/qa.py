@@ -233,6 +233,8 @@ def inspect(
         hazard.check(browser, creative.hazard_source),
         "safe, grows with danger, leaves the hero visible",
     )
+    if not checks[-1].ok:
+        return checks  # Code that fails its own gate is never opened in the page: it could hang or do harm there.
     odds = simulate(browser, creative.level, games=600, seed=900_001)
     lo, hi = book.win_rate
     add(

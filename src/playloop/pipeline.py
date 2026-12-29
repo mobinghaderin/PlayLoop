@@ -73,16 +73,6 @@ def make(
         source["fallback"] = name
     print(f"  hazard code: {source}", flush=True)
 
-    background, art = None, {"by": "code"}
-    if painter:
-        for k in range(3):
-            image = painter.paint(concept.background_prompt, seed + k)
-            if images.usable(image):
-                images.save(image, folder / "background.webp")
-                background, art = "background.webp", {"by": painter.name, "seed": seed + k}
-                break
-    print(f"  background: {art}", flush=True)
-
     level = Level(goal_kind=TILE_INDEX[concept.goal_tile], goal_count=18, seed=random.Random(seed).randrange(1, 10**6))
     level, odds = qa.tune(browser, level, book.win_rate)
     print(f"  level: {level.seconds}s, simulated win rate {odds['win_rate']:.0%}", flush=True)
@@ -95,16 +85,28 @@ def make(
             sky_top=concept.sky_top, sky_bottom=concept.sky_bottom, accent=concept.accent, panel=concept.panel
         ),
         hazard_source=code,
-        background=background,
         provenance={
             "concept": {"by": llm.name, "attempts": tries},
             "hazard": source,
-            "background": art,
+            "background": {"by": "code"},
             "simulated": odds,
         },
     )
+    if painter:
+        paint(painter, creative, folder, seed)
+    print(f"  background: {creative.provenance['background']}", flush=True)
     save(creative, folder)
     return creative
+
+
+def paint(painter: images.Painter, creative: Creative, folder: Path, seed: int) -> None:
+    for k in range(3):
+        image = painter.paint(creative.concept.background_prompt, seed + k)
+        if images.usable(image):
+            images.save(image, folder / "background.webp")
+            creative.background = "background.webp"
+            creative.provenance["background"] = {"by": painter.name, "seed": seed + k}
+            return
 
 
 def test(browser: Browser, folder: Path, book: Playbook, viewer: LLM | None, others: list[str]) -> dict:

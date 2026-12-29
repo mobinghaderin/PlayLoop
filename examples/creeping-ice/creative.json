@@ -1,0 +1,58 @@
+{
+  "id": "creeping-ice",
+  "playbook": "crisis-rescue",
+  "concept": {
+    "threat": "creeping ice",
+    "setting": "a frozen harbour on a winter night",
+    "hypothesis": "Ice closing in on his face makes the danger personal, and warm gems against cold blue give the eye one clear target.",
+    "headline": "Otto is freezing!",
+    "fail_line": "Brrr! So nearly there.",
+    "win_line": "Warm and toasty!",
+    "cta": "Warm him up",
+    "goal_tile": "gem",
+    "background_prompt": "a frozen fishing harbour on a winter night, snowy lighthouse with a glowing window, green and violet northern lights, deep snow, cozy lanterns",
+    "hazard_brief": "Pale blue crystals grow inward from the bottom and sides while frost and snow thicken around the edges.",
+    "sky_top": "#142a5c",
+    "sky_bottom": "#6fb6d9",
+    "accent": "#38598f",
+    "panel": "#1c3566"
+  },
+  "level": {
+    "cols": 6,
+    "rows": 6,
+    "kinds": 5,
+    "goal_kind": 4,
+    "goal_count": 18,
+    "start_danger": 0.4,
+    "seconds": 13.5,
+    "relief": 0.03,
+    "seed": 58160
+  },
+  "palette": {
+    "sky_top": "#142a5c",
+    "sky_bottom": "#6fb6d9",
+    "accent": "#38598f",
+    "panel": "#1c3566",
+    "ink": "#1b1f3b"
+  },
+  "hazard_source": "function drawHazard(ctx, w, h, t, danger) {\n  const s0 = Math.min(w, h);\n  ctx.lineJoin = \"round\";\n  const crystal = (x, y, ang, len, wid, i) => {\n    const l = len * (1 + 0.05 * Math.sin(t * 2.2 + i * 1.9));\n    ctx.save();\n    ctx.translate(x, y);\n    ctx.rotate(ang + Math.sin(t * 1.4 + i) * 0.02);\n    ctx.beginPath();\n    ctx.moveTo(-wid, 0); ctx.lineTo(-wid * 0.85, -l * 0.72); ctx.lineTo(0, -l); ctx.lineTo(wid * 0.85, -l * 0.66); ctx.lineTo(wid, 0);\n    ctx.closePath();\n    const g = ctx.createLinearGradient(-wid, 0, wid, 0);\n    g.addColorStop(0, \"#e9fbff\"); g.addColorStop(0.5, \"#9fdcf7\"); g.addColorStop(1, \"#4fa3dc\");\n    ctx.fillStyle = g;\n    ctx.fill();\n    ctx.fillStyle = \"rgba(255,255,255,0.55)\";\n    ctx.beginPath(); ctx.moveTo(-wid * 0.5, 0); ctx.lineTo(-wid * 0.45, -l * 0.7); ctx.lineTo(0, -l); ctx.lineTo(-wid * 0.05, 0); ctx.closePath(); ctx.fill();\n    ctx.strokeStyle = \"#235a94\";\n    ctx.lineWidth = s0 * 0.007;\n    ctx.beginPath();\n    ctx.moveTo(-wid, 0); ctx.lineTo(-wid * 0.85, -l * 0.72); ctx.lineTo(0, -l); ctx.lineTo(wid * 0.85, -l * 0.66); ctx.lineTo(wid, 0);\n    ctx.stroke();\n    ctx.restore();\n  };\n  // Sides, back to front, longest near the bottom\n  for (let i = 0; i < 8; i++) {\n    const y = h * (0.3 + i * 0.1), k = 0.6 + 0.4 * Math.abs(Math.sin(i * 2.1 + 0.6));\n    const len = w * (0.05 + danger * 0.3) * k * (0.7 + i * 0.05);\n    crystal(-w * 0.02, y, 1.35 + Math.sin(i * 1.3) * 0.25, len, s0 * 0.05, i);\n    crystal(w * 1.02, y + h * 0.04, -1.35 + Math.cos(i * 1.7) * 0.25, len * 0.95, s0 * 0.05, i + 9);\n  }\n  // Bottom, lower in the middle so his face stays clear\n  for (let i = 0; i < 11; i++) {\n    const f = (i + 0.5) / 11, side = 0.5 + Math.abs(f - 0.5) * 1.1;\n    crystal(f * w, h * 1.02, (f - 0.5) * 0.5, h * (0.08 + danger * 0.52) * side * (0.8 + 0.2 * Math.sin(i * 2.7)), s0 * 0.06, i + 20);\n  }\n  // Snow\n  for (let i = 0; i < 44; i++) {\n    const p = (t * (0.1 + (i % 4) * 0.04) + i * 0.317) % 1;\n    const x = ((i * 0.618) % 1) * w + Math.sin(t * 1.2 + i) * w * 0.03;\n    ctx.fillStyle = \"rgba(255,255,255,0.9)\";\n    ctx.beginPath(); ctx.arc(x, p * h, s0 * (0.005 + (i % 3) * 0.004), 0, 7); ctx.fill();\n  }\n}",
+  "background": null,
+  "provenance": {
+    "concept": {
+      "by": "claude-opus-5-6",
+      "attempts": 1
+    },
+    "hazard": {
+      "by": "claude-opus-5-6",
+      "attempts": 1,
+      "accepted": true
+    },
+    "background": {
+      "by": "code"
+    },
+    "simulated": {
+      "win_rate": 0.5033333333333333,
+      "mean_seconds": 25.32419000238061
+    }
+  }
+}

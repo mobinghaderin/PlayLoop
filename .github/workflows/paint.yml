@@ -1,0 +1,27 @@
+name: Paint missing backdrops
+# Diffusion on a free CPU runner. Paints every example that has no backdrop yet and commits the result.
+on:
+  workflow_dispatch:
+    inputs:
+      seed: { default: "1" }
+permissions:
+  contents: write
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SEED: ${{ inputs.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: |
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -r requirements-images.txt
+      - run: uv run --no-sync playloop paint --seed "$SEED" examples
+      - run: |
+          git config user.name mobinghaderin
+          git config user.email 254991288+mobinghaderin@users.noreply.github.com
+          git add examples
+          git commit -m "Paint backdrops for the examples" && git push

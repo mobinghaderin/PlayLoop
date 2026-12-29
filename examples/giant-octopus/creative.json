@@ -1,0 +1,58 @@
+{
+  "id": "giant-octopus",
+  "playbook": "crisis-rescue",
+  "concept": {
+    "threat": "giant octopus",
+    "setting": "a stormy pier below the lighthouse",
+    "hypothesis": "A threat with a face can be silly instead of scary, which may keep players who skip disaster ads.",
+    "headline": "It wants a hug!",
+    "fail_line": "Squished! Once more?",
+    "win_line": "Hug avoided. Mostly.",
+    "cta": "Free Otto",
+    "goal_tile": "starfish",
+    "background_prompt": "a wooden pier on a stormy sea at dusk, lighthouse on a cliff with a bright beam, big soft clouds, teal and purple light, stylized waves",
+    "hazard_brief": "Big round purple tentacles with pink suckers curl up from the bottom corners and reach higher around him as danger rises.",
+    "sky_top": "#1d2458",
+    "sky_bottom": "#6f7fd0",
+    "accent": "#1f5a78",
+    "panel": "#252a63"
+  },
+  "level": {
+    "cols": 6,
+    "rows": 6,
+    "kinds": 5,
+    "goal_kind": 1,
+    "goal_count": 18,
+    "start_danger": 0.4,
+    "seconds": 14.0,
+    "relief": 0.03,
+    "seed": 118175
+  },
+  "palette": {
+    "sky_top": "#1d2458",
+    "sky_bottom": "#6f7fd0",
+    "accent": "#1f5a78",
+    "panel": "#252a63",
+    "ink": "#1b1f3b"
+  },
+  "hazard_source": "function drawHazard(ctx, w, h, t, danger) {\n  const s0 = Math.min(w, h);\n  ctx.lineCap = \"round\";\n  ctx.lineJoin = \"round\";\n  // One tentacle: a tapering chain of circles along a curling path\n  const tentacle = (x0, side, reach, i) => {\n    const pts = [];\n    let x = x0, y = h * 1.06, a = -1.57 - side * 0.22;\n    const n = 26, step = h * reach / n;\n    for (let k = 0; k <= n; k++) {\n      const f = k / n;\n      pts.push([x, y, s0 * (0.072 - f * 0.05) * (0.75 + danger * 0.35), a]);\n      a += side * (0.015 + f * f * 0.24) + Math.sin(t * 2.1 + i * 1.7 + f * 5) * 0.045;\n      x += Math.cos(a) * step;\n      y += Math.sin(a) * step;\n    }\n    const trail = (grow, color) => {\n      ctx.fillStyle = color;\n      for (const p of pts) { ctx.beginPath(); ctx.arc(p[0], p[1], p[2] + grow, 0, 7); ctx.fill(); }\n    };\n    trail(s0 * 0.011, \"#2a1147\");\n    trail(0, i % 2 ? \"#8d4fd1\" : \"#a05fe0\");\n    // Highlight on the outer side, suckers on the inner side\n    for (let k = 0; k < pts.length; k++) {\n      const p = pts[k], nx = Math.cos(p[3] + 1.57 * side), ny = Math.sin(p[3] + 1.57 * side);\n      ctx.fillStyle = \"rgba(226,190,255,0.55)\";\n      ctx.beginPath(); ctx.arc(p[0] - nx * p[2] * 0.5, p[1] - ny * p[2] * 0.5, p[2] * 0.22, 0, 7); ctx.fill();\n      if (k % 2 === 0 && k > 1) {\n        ctx.fillStyle = \"#ff9ccb\";\n        ctx.beginPath(); ctx.arc(p[0] + nx * p[2] * 0.55, p[1] + ny * p[2] * 0.55, p[2] * 0.36, 0, 7); ctx.fill();\n        ctx.fillStyle = \"#c9548f\";\n        ctx.beginPath(); ctx.arc(p[0] + nx * p[2] * 0.55, p[1] + ny * p[2] * 0.55, p[2] * 0.15, 0, 7); ctx.fill();\n      }\n    }\n  };\n  const arms = [[0.02, 1, 1.0], [0.98, -1, 0.95], [0.17, 1, 0.72], [0.83, -1, 0.78], [0.31, 1, 0.45], [0.69, -1, 0.42]];\n  for (let i = 0; i < arms.length; i++) {\n    const [x, side, len] = arms[i];\n    tentacle(x * w, side, len * (0.22 + danger * 0.72), i);\n  }\n  // Head peeking over the bottom edge\n  const hy = h * (1.17 - danger * 0.24) + Math.sin(t * 1.6) * h * 0.008, r = s0 * 0.21;\n  ctx.fillStyle = \"#a05fe0\";\n  ctx.strokeStyle = \"#2a1147\";\n  ctx.lineWidth = s0 * 0.013;\n  ctx.beginPath(); ctx.ellipse(w / 2, hy, r * 1.25, r, 0, 0, 7); ctx.fill(); ctx.stroke();\n  for (const s of [-1, 1]) {\n    ctx.fillStyle = \"#fff\";\n    ctx.beginPath(); ctx.arc(w / 2 + s * r * 0.48, hy - r * 0.42, r * 0.27, 0, 7); ctx.fill(); ctx.stroke();\n    ctx.fillStyle = \"#2a1147\";\n    ctx.beginPath(); ctx.arc(w / 2 + s * r * 0.48 + Math.sin(t) * r * 0.06, hy - r * 0.5, r * 0.13, 0, 7); ctx.fill();\n  }\n  // Splashes\n  for (let i = 0; i < 12; i++) {\n    const p = (t * 0.6 + i * 0.29) % 1, x = ((i * 0.618) % 1) * w;\n    ctx.fillStyle = \"rgba(170,225,255,\" + (1 - p) + \")\";\n    ctx.beginPath(); ctx.arc(x, h - Math.sin(p * 3.14) * h * (0.1 + danger * 0.15), s0 * 0.009, 0, 7); ctx.fill();\n  }\n}",
+  "background": null,
+  "provenance": {
+    "concept": {
+      "by": "claude-opus-5-6",
+      "attempts": 1
+    },
+    "hazard": {
+      "by": "claude-opus-5-6",
+      "attempts": 1,
+      "accepted": true
+    },
+    "background": {
+      "by": "code"
+    },
+    "simulated": {
+      "win_rate": 0.5866666666666667,
+      "mean_seconds": 25.987391349800415
+    }
+  }
+}

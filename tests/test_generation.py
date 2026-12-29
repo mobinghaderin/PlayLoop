@@ -18,6 +18,11 @@ def test_concept_is_repaired_from_specific_feedback(book, scripted):
     assert "not cleared" in llm.asked[2] and "dark colour" in llm.asked[2]
 
 
+def test_backdrops_never_name_a_character():
+    prompt = "A snowy pier at night, warm lamps, no people or animals. Otto stands on a crate."
+    assert concepts.empty_place(prompt) == "A snowy pier at night, warm lamps"
+
+
 def test_repeated_threat_is_refused(book, scripted):
     llm = scripted(*[json.dumps(COPY)] * 2)
     with pytest.raises(ValueError, match="too close to 'icy water'"):

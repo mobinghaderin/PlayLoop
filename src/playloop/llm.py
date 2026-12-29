@@ -5,6 +5,8 @@ from __future__ import annotations
 import base64
 import json
 import os
+import time
+from pathlib import Path
 from typing import Protocol
 
 import httpx
@@ -20,6 +22,12 @@ class LLM(Protocol):
     def ask(self, system: str, user: str, *, schema: dict | None = None, image: bytes | None = None) -> str: ...
 
 
+def without_lengths(schema: dict) -> dict:
+    """Claude's structured output does not take maxLength. The limits are in the prompt and checked afterwards."""
+    fields = {k: {a: b for a, b in v.items() if a != "maxLength"} for k, v in schema["properties"].items()}
+    return schema | {"properties": fields}
+
+
 class Claude:
     def __init__(self, model: str):
         import anthropic
@@ -33,7 +41,7 @@ class Claude:
             content.insert(0, {"type": "image", "source": source})
         config: dict = {"effort": "medium"}
         if schema:
-            config["format"] = {"type": "json_schema", "schema": schema}
+            config["format"] = {"type": "json_schema", "schema": without_lengths(schema)}
         reply = self._client.beta.messages.create(
             model=self.name,
             max_tokens=16000,
@@ -73,8 +81,33 @@ class Ollama:
         return r.json()["message"]["content"]
 
 
+class Inbox:
+    """Hands each prompt to whoever is watching a folder: write reply-N.txt next to prompt-N.txt.
+    Lets an assistant such as Claude Code act as the model when there is no API key."""
+
+    def __init__(self, name: str, folder: str):
+        self.name, self._dir = name, Path(folder)
+        self._dir.mkdir(parents=True, exist_ok=True)
+
+    def ask(self, system, user, *, schema=None, image=None):
+        n = len(list(self._dir.glob("prompt-*.txt"))) + 1
+        if image:
+            (self._dir / f"image-{n}.png").write_bytes(image)
+        extra = f"\n\n--- JSON schema\n{json.dumps(schema)}" if schema else ""
+        (self._dir / f"prompt-{n}.txt").write_text(f"{system}\n\n---\n{user}{extra}")
+        reply = self._dir / f"reply-{n}.txt"
+        for _ in range(3600):
+            if reply.exists():
+                return reply.read_text()
+            time.sleep(1)
+        raise ModelError(f"no answer to prompt {n} within an hour")
+
+
 def connect(target: str) -> LLM:
-    """`claude-opus-5-6` or `ollama:qwen2.5-coder:7b`."""
+    """`claude-opus-5-6`, `ollama:qwen2.5-coder:7b`, or `inbox:NAME:FOLDER`."""
+    if target.startswith("inbox:"):
+        _, name, folder = target.split(":", 2)
+        return Inbox(name, folder)
     return Ollama(target.removeprefix("ollama:")) if target.startswith("ollama:") else Claude(target)
 
 

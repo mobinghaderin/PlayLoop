@@ -45,7 +45,7 @@ class Palette(Strict):
 class Concept(Strict):
     """What the concept model writes. Small on purpose: numbers that need testing are not its job."""
 
-    threat: str = Field(description="the danger in one or two words, e.g. 'rising lava'")
+    threat: str = Field(description="the danger as a short noun phrase of 1 to 3 words, e.g. 'rising lava'")
     setting: str = Field(description="where it happens, up to 8 words")
     hypothesis: str = Field(description="what this variant tests and why players might react, one sentence")
     headline: str = Field(description="on screen from the first frame, up to 24 characters")
@@ -53,7 +53,7 @@ class Concept(Strict):
     win_line: str = Field(description="shown when the player wins, up to 28 characters")
     cta: str = Field(description="store button, up to 14 characters")
     goal_tile: Literal["shell", "starfish", "leaf", "drop", "gem"]
-    background_prompt: str = Field(description="the empty location for an image model: no people, animals or text")
+    background_prompt: str = Field(description="the empty location for an image model, places and light only")
     hazard_brief: str = Field(description="how the threat looks and moves as danger rises, one or two sentences")
     sky_top: str = Field(description="#rrggbb")
     sky_bottom: str = Field(description="#rrggbb")

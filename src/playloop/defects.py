@@ -178,11 +178,11 @@ DEFECTS = [
     ),
     Defect(
         "slow-frames",
-        "each frame wastes about 30 ms",
+        "each frame does pointless extra work",
         "speed",
         html=swap(
             "buttons = []; texts = [];",
-            "buttons = []; texts = []; for (let i = 0, a = 0; i < 6e6; i++) a += Math.sqrt(i * 1.1) % 3;",
+            "buttons = []; texts = []; for (let i = 0, a = 0; i < 2e6; i++) a += Math.sqrt(i * 1.1) % 3;",
         ),
     ),
     Defect(
