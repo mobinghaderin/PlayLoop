@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlayLoop review</title>
+<style>
+:root{--ink:#1b1f3b;--mute:#666c8a;--line:#dfe2ee;--bg:#f5f6fb;--ok:#1f8a4c;--bad:#c2342f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;gap:16px;align-items:center;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0;flex:1}
+main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 62px)}nav{border-right:1px solid var(--line);background:#fff;padding:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}nav button[aria-current=true]{background:#e9ecfb}
+nav small{display:block;color:var(--mute)}
+section{display:grid;grid-template-columns:320px minmax(0,560px);gap:32px;padding:24px}iframe{width:320px;height:660px;border:8px solid var(--ink);border-radius:32px;background:#000}
+h2{margin:0 0 2px}h3{font-size:14px;margin:22px 0 6px}p{margin:4px 0}.mute{color:var(--mute)}ul{list-style:none;padding:0;margin:0}li{padding:3px 0}.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:600}
+label.tag{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;margin:0 6px 6px 0;cursor:pointer}label.tag:has(:checked){background:var(--ink);color:#fff}label.tag input{position:absolute;opacity:0}
+textarea,input[type=text]{width:100%;font:inherit;padding:8px 10px;border:1px solid #b9bed4;border-radius:8px;background:#fff}
+.row{display:flex;gap:10px;margin-top:14px}.row button{flex:1;padding:11px;border-radius:8px;border:1px solid #b9bed4;background:#fff;font:inherit;font-weight:600;cursor:pointer}.row .go{background:var(--ok);border-color:var(--ok);color:#fff}.row button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:900px){main,section{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>PlayLoop review</h1><label for="who">Reviewer</label><input id="who" type="text" style="width:180px"></header>
+<main><nav id="nav"></nav><section id="view"></section></main>
+<script>
+const $=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};let data,cur;
+who.value=localStorage.who||"";who.onchange=()=>localStorage.who=who.value;
+async function load(){data=await(await fetch("/api/creatives")).json();cur=cur||data.creatives[0]?.id;draw()}
+function draw(msg){
+  nav.replaceChildren(...data.creatives.map(c=>{const b=$("button",{onclick:()=>{cur=c.id;draw()}},c.concept.threat,$("small",{textContent:c.status}));b.setAttribute("aria-current",c.id===cur);return b}));
+  const c=data.creatives.find(x=>x.id===cur);if(!c)return view.replaceChildren("No creatives in this run yet.");
+  const q=c.qa,b=q?.blind_test,note=$("textarea",{rows:3,id:"note",placeholder:"What should change, or what works?"}),teach=$("input",{type:"checkbox"});
+  const tags=data.tags.map(t=>$("input",{type:"checkbox",value:t})),out=$("p",{role:"status",textContent:msg||""});
+  const send=async verdict=>{const r=await fetch("/api/creatives/"+c.id,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({verdict,reviewer:who.value,tags:tags.filter(t=>t.checked).map(t=>t.value),note:note.value,lesson:teach.checked,seen:c.seen})});const j=await r.json();await load();draw(r.ok?"Saved: "+j.status+(j.learned?". Added to the playbook.":""):j.detail)};
+  const li=k=>$("li",{},$("span",{className:k.ok?"ok":"bad",textContent:k.ok?"Pass ":"Fail "}),k.id.replaceAll("_"," ")+": "+k.detail);
+  view.replaceChildren($("iframe",{src:"/play/"+c.id,title:"Playable ad"}),$("div",{},
+    $("h2",{textContent:c.concept.headline}),$("p",{className:"mute",textContent:c.concept.hypothesis}),
+    $("h3",{textContent:"Blind test"}),$("p",{textContent:!b?"Not run.":b.error?"Failed: "+b.error:(b.understood?"Understood. ":"Not understood. ")+`Saw “${b.answer}”: ${b.what_happens}`}),
+    $("h3",{textContent:"Automatic checks"}),$("ul",{},...(q?[...q.checks].sort((a,b)=>a.ok-b.ok).map(li):["Not run."])),
+    $("h3",{textContent:"Your review"}),$("div",{},...tags.map(t=>$("label",{className:"tag"},t,t.value))),note,
+    $("label",{},teach," Add this note to the playbook as a rule for future concepts"),
+    $("div",{className:"row"},$("button",{className:"go",textContent:"Approve",disabled:!q?.passed,onclick:()=>send("approve")}),$("button",{textContent:"Request changes",onclick:()=>send("changes")}),$("button",{textContent:"Reject",onclick:()=>send("reject")})),out));
+}
+load();
+</script></body></html>

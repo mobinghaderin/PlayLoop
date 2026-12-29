@@ -1,0 +1,33 @@
+# A playbook is a creative strategist's recipe, written in plain language.
+# Edit this file to change what gets made. No code changes needed.
+name: crisis-rescue
+summary: Otto is already in trouble when the ad opens, and matching the right tile pushes the danger back.
+
+structure:
+  - "0-3s: the danger is visible and rising before the player does anything. Do not explain the rules."
+  - "3s onward: one readable action. Matching the goal tile visibly pushes the danger back."
+  - "Lose: stop one step short of saving him, so the player wants to correct it."
+  - "Call to action: continue the same story. Never cut to an unrelated end card."
+
+rules:
+  - The headline names the problem or the rescue, not the game.
+  - The goal tile must make sense against the threat (water drops against fire, for example).
+  - Each variant changes the threat itself, not just the colours.
+  - The threat must suit a cozy family game. No weapons, blood or real tragedies.
+
+limits: {headline: 24, fail_line: 28, win_line: 28, cta: 14}
+
+# Phrases legal has not cleared. Matched case-insensitively as regular expressions.
+banned:
+  - "no ads"
+  - "#1|number one"
+  - "free (money|cash|coins|gift)"
+  - "win (real|cash|money)"
+  - "guarantee"
+  - "download"
+
+# Share of simulated casual players who should win. The pipeline tunes the timer to land here.
+win_rate: [0.45, 0.65]
+
+# Added from reviewer feedback with `playloop learn`. Every later concept sees these.
+lessons: []

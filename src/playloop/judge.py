@@ -1,0 +1,44 @@
+"""A blind comprehension test. A vision model sees only the opening frame, never the brief, and says what
+is going on. If a stranger cannot name the danger, the hook is not working.
+
+Advisory: the answer is shown to the reviewer and can never approve or block a creative.
+"""
+
+from __future__ import annotations
+
+import io
+
+from .llm import LLM, parse_json
+
+SYSTEM = "You look at one frame of a mobile game ad you have never seen. Answer from the picture only. Reply with JSON."
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["what_happens", "danger", "looks_broken"],
+    "properties": {
+        "what_happens": {"type": "string", "description": "one short sentence"},
+        "danger": {"type": "string", "description": "exactly one of the listed options"},
+        "looks_broken": {"type": "string", "description": "'no', or what looks like a visual glitch"},
+    },
+}
+
+
+def comprehension(llm: LLM, frame: bytes, threat: str, others: list[str]) -> dict:
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(frame)).convert("RGB")
+    im.thumbnail((512, 768))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    options = sorted({threat, *others, "nothing dangerous"})
+    ask = "What is happening, and which of these is the danger to the character? Options: " + "; ".join(options)
+    answer = parse_json(llm.ask(SYSTEM, ask, schema=SCHEMA, image=buf.getvalue()))
+    got = str(answer.get("danger", "")).strip().lower()
+    return {
+        "judge": llm.name,
+        "understood": got == threat.lower(),
+        "options": options,
+        "answer": got,
+        "what_happens": str(answer.get("what_happens", ""))[:200],
+        "looks_broken": str(answer.get("looks_broken", ""))[:200],
+    }
