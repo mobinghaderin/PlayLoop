@@ -24,4 +24,4 @@ jobs:
           git config user.name mobinghaderin
           git config user.email 254991288+mobinghaderin@users.noreply.github.com
           git add examples
-          git commit -m "Paint backdrops for the examples" && git push
+          git commit -m "Paint backdrops for the examples" && git pull --rebase && git push

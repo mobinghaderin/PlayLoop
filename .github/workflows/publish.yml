@@ -38,9 +38,9 @@ jobs:
       - run: uv run playloop test --viewer "ollama:$VIEWER" examples
       - uses: actions/download-artifact@v4
         with: { name: bench, path: examples }
-      - run: uv run playloop site examples
+      - run: uv run playloop site --first giant-octopus examples
       - run: |
           git config user.name mobinghaderin
           git config user.email 254991288+mobinghaderin@users.noreply.github.com
           git add examples docs
-          git commit -m "Publish test results and the demo page" && git push
+          git commit -m "Publish test results and the demo page" && git pull --rebase && git push

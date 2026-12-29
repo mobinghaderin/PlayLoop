@@ -52,7 +52,7 @@ def numbers(bench: dict) -> str:
     )
 
 
-def build(run: Path, bench: Path, out: Path) -> int:
+def build(run: Path, bench: Path, out: Path, first: str = "") -> int:
     from PIL import Image
 
     (out / "play").mkdir(parents=True, exist_ok=True)
@@ -63,11 +63,14 @@ def build(run: Path, bench: Path, out: Path) -> int:
             continue
         c = pipeline.load(folder)
         (out / "play" / f"{c.id}.html").write_text(compile_html(c, folder, "web"))
-        im = Image.open(io.BytesIO((folder / "shots/hook.png").read_bytes())).convert("RGB").crop((0, 0, 390, 390))
-        im.save(out / "play" / f"{c.id}.webp", quality=82)
+        shot = folder / "shots/hook.png"  # not committed; without it the published thumbnail stays
+        if shot.exists():
+            im = Image.open(io.BytesIO(shot.read_bytes())).convert("RGB").crop((0, 0, 390, 390))
+            im.save(out / "play" / f"{c.id}.webp", quality=82)
         ads.append(
             {"id": c.id, "name": c.concept.headline, "hypothesis": c.concept.hypothesis, "facts": facts(c, report)}
         )
+    ads.sort(key=lambda a: a["id"] != first)
     page = (Path(__file__).parent / "site.html").read_text()
     font = data_uri((ENGINE / "fonts/lilita-one-latin-400-normal.woff2").read_bytes(), "font/woff2")
     for key, value in {"FONT": font, "ADS": js(ads), "NUMBERS": numbers(json.loads(bench.read_text()))}.items():

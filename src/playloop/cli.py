@@ -44,6 +44,7 @@ def main() -> None:
     d.add_argument("--out", type=Path, default=Path("bench.json"))
     d.add_argument("creative", type=Path)
     s = sub.add_parser("site", help="build the public demo page")
+    s.add_argument("--first", default="", help="creative to open with")
     s.add_argument("--bench", type=Path, default=ROOT / "examples/bench.json")
     s.add_argument("--out", type=Path, default=ROOT / "docs")
     s.add_argument("run", type=Path)
@@ -60,7 +61,7 @@ def main() -> None:
         files = review.export(a.run, a.out)
         print("\n".join(map(str, files)) or "nothing is approved yet")
     elif a.cmd == "site":
-        print(f"{site.build(a.run, a.bench, a.out)} playable ads published to {a.out}")
+        print(f"{site.build(a.run, a.bench, a.out, a.first)} playable ads published to {a.out}")
     elif a.cmd == "make":
         brief = load(a.brief, Brief)
         llm = connect(a.model)
