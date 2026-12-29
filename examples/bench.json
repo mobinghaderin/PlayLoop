@@ -1,0 +1,397 @@
+{
+  "defects": [
+    {
+      "defect": "remote-image",
+      "what": "loads an image from a CDN",
+      "expect": "self_contained",
+      "human": false,
+      "failed": {
+        "self_contained": "requests https://cdn.example.com/a.png"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "analytics-beacon",
+      "what": "sends a tracking request on win",
+      "expect": "self_contained",
+      "human": false,
+      "failed": {
+        "self_contained": "requests https://t.example.com/e?win; requests https://t.example.com/e?lose"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "auto-redirect",
+      "what": "opens the store when the player loses",
+      "expect": "no_auto_redirect",
+      "human": false,
+      "failed": {
+        "no_auto_redirect": "pl-store was called without a tap",
+        "store_button": "applovin: expected one mraid.open call, got ['mraid.open', 'mraid.open']; unity: expected one mraid.open call, got ['mraid.open', 'mraid.open']; meta: expected one FbPlayableAd.onCTAClick call, got ['FbPlayableAd.onCTAClick', 'FbPlayableAd.onCTAClick']; google: expected one ExitApi.exit call, got ['ExitApi.exit', 'ExitApi.exit']"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "wrong-store-call",
+      "what": "uses window.open instead of the network's call",
+      "expect": "store_button",
+      "human": false,
+      "failed": {
+        "store_button": "applovin: expected one mraid.open call, got ['window.open']; unity: expected one mraid.open call, got ['window.open']; meta: expected one FbPlayableAd.onCTAClick call, got ['window.open']; google: expected one ExitApi.exit call, got ['window.open']"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "double-store-call",
+      "what": "one tap opens the store twice",
+      "expect": "store_button",
+      "human": false,
+      "failed": {
+        "store_button": "applovin: expected one mraid.open call, got ['mraid.open', 'mraid.open']; unity: expected one mraid.open call, got ['mraid.open', 'mraid.open']; meta: expected one FbPlayableAd.onCTAClick call, got ['FbPlayableAd.onCTAClick', 'FbPlayableAd.onCTAClick']; google: expected one ExitApi.exit call, got ['ExitApi.exit', 'ExitApi.exit']"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "early-start",
+      "what": "starts before the ad is on screen",
+      "expect": "container",
+      "human": false,
+      "failed": {
+        "container": "applovin: starts before the container is ready; applovin: starts before the ad is visible; applovin: keeps running while hidden; unity: starts before the container is ready; unity: starts before the ad is visible; unity: keeps running while hidden"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "runs-hidden",
+      "what": "keeps running when the ad is hidden",
+      "expect": "container",
+      "human": false,
+      "failed": {
+        "container": "applovin: keeps running while hidden; unity: keeps running while hidden"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "early-sound",
+      "what": "plays a sound on load",
+      "expect": "silent_start",
+      "human": false,
+      "failed": {
+        "silent_start": "sound starts before the first touch"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "dead-input",
+      "what": "swipes do nothing",
+      "expect": "playable",
+      "human": false,
+      "failed": {
+        "playable": "the hinted swipe did not collect any goal tile; the bot could not win (ended in: lose)"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "no-retry",
+      "what": "the retry button does nothing",
+      "expect": "lose_and_retry",
+      "human": false,
+      "failed": {
+        "lose_and_retry": "the player cannot try again"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "no-cta",
+      "what": "the store button is missing after a win",
+      "expect": "store_button",
+      "human": false,
+      "failed": {
+        "store_button": "no store button after winning"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "tiny-cta",
+      "what": "buttons too small to tap",
+      "expect": "layout",
+      "human": false,
+      "failed": {
+        "layout": "retry text is 10px on 320x568; retry button is only 23px high on 320x568; retry text is 10px on 390x844; retry button is only 23px high on 390x844; retry text is 10px on 844x390; retry button is only 23px high on 844x390; retry text is 10px on 768x1024; retry button is only 23px high on 768x1024; retry text is 10px on 1024x768; retry button is only 23px high on 1024x768"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "headline-overflow",
+      "what": "headline is not fitted to the screen",
+      "expect": "layout",
+      "human": false,
+      "failed": {
+        "layout": "headline runs off a 320x568 screen; goal runs off a 320x568 screen; result runs off a 320x568 screen; headline runs off a 390x844 screen; result runs off a 390x844 screen; headline runs off a 844x390 screen; headline runs off a 1024x768 screen"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "landscape-broken",
+      "what": "portrait layout used in landscape",
+      "expect": "layout",
+      "human": false,
+      "failed": {
+        "layout": "board runs off a 320x568 screen"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "banned-claim",
+      "what": "promises free coins",
+      "expect": "copy",
+      "human": false,
+      "failed": {
+        "copy": "win_line: free (money|cash|coins|gift)"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "impossible",
+      "what": "too hard for a normal player",
+      "expect": "difficulty",
+      "human": false,
+      "failed": {
+        "difficulty": "casual players win 0%, target is 45% to 65%"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "trivial",
+      "what": "almost impossible to lose",
+      "expect": "difficulty",
+      "human": false,
+      "failed": {
+        "difficulty": "casual players win 100%, target is 45% to 65%"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "too-heavy",
+      "what": "3 MB of padding, over Meta's limit",
+      "expect": "size",
+      "human": false,
+      "failed": {
+        "size": "meta is 3.1 MB, over its limit"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "hazard-static",
+      "what": "the threat ignores the danger level",
+      "expect": "hazard_code",
+      "human": false,
+      "failed": {
+        "hazard_code": "at 390x430 the threat barely grows: it covers 20% at danger 0.05 and 20% at danger 1; at 450x390 the threat barely grows: it covers 20% at danger 0.05 and 20% at danger 1"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "hazard-hides-all",
+      "what": "the threat covers the whole scene",
+      "expect": "hazard_code",
+      "human": false,
+      "failed": {
+        "hazard_code": "at 390x430 it hides 100% of the scene at danger 1; keep it under 85%; at 390x430 it hides the hero's face at danger 0.4 (100% covered); at 390x430 it swallows the hero's face at danger 1 (100% covered); stop just short of it; at 390x430 it hides the headline at danger 1 (100% of the top band covered); at 390x430 it does not move over time; use t; at 450x390 it hides 100% of the scene at danger 1; keep it under 85%; at 450x390 it hides the hero's face at danger 0.4 (100% covered); at 450x390 it swallows the hero's face at danger 1 (100% covered); stop just short of it; at 450x390 it hides the h"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "hazard-crash",
+      "what": "generated code throws at high danger",
+      "expect": "hazard_code",
+      "human": false,
+      "failed": {
+        "hazard_code": "it crashed: Uncaught TypeError: Cannot set properties of null (setting 'x')"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "hazard-loop",
+      "what": "generated code never returns",
+      "expect": "hazard_code",
+      "human": false,
+      "failed": {
+        "hazard_code": "it crashed: took longer than 8 seconds, probably an endless loop"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "hazard-escape",
+      "what": "generated code reaches for the page",
+      "expect": "hazard_code",
+      "human": false,
+      "failed": {
+        "hazard_code": "'https' is not available; use only ctx, Math and local variables; 'window' is not available; use only ctx, Math and local variables"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "slow-frames",
+      "what": "each frame does pointless extra work",
+      "expect": "speed",
+      "human": false,
+      "failed": {
+        "speed": "95th percentile frame costs 132 ms"
+      },
+      "caught": true,
+      "by_expected": true
+    },
+    {
+      "defect": "wrong-story",
+      "what": "headline does not match the threat",
+      "expect": "",
+      "human": true,
+      "failed": {},
+      "caught": false,
+      "by_expected": false
+    },
+    {
+      "defect": "typo",
+      "what": "spelling mistake in the headline",
+      "expect": "",
+      "human": true,
+      "failed": {},
+      "caught": false,
+      "by_expected": false
+    },
+    {
+      "defect": "twin-tiles",
+      "what": "two tile types look the same",
+      "expect": "",
+      "human": true,
+      "failed": {},
+      "caught": false,
+      "by_expected": false
+    },
+    {
+      "defect": "upside-down",
+      "what": "Otto is drawn upside down",
+      "expect": "",
+      "human": true,
+      "failed": {},
+      "caught": false,
+      "by_expected": false
+    }
+  ],
+  "clean_runs": [
+    {
+      "id": "copy",
+      "ok": true,
+      "detail": "no uncleared claims, all lines within limits",
+      "blocking": true
+    },
+    {
+      "id": "size",
+      "ok": true,
+      "detail": "largest package is 97 kB",
+      "blocking": true
+    },
+    {
+      "id": "hazard_code",
+      "ok": true,
+      "detail": "safe, grows with danger, leaves the hero visible",
+      "blocking": true
+    },
+    {
+      "id": "difficulty",
+      "ok": true,
+      "detail": "simulated casual players win 57% in about 26s",
+      "blocking": true
+    },
+    {
+      "id": "playable",
+      "ok": true,
+      "detail": "a bot using real swipes can win",
+      "blocking": true
+    },
+    {
+      "id": "lose_and_retry",
+      "ok": true,
+      "detail": "idle players lose and can retry",
+      "blocking": true
+    },
+    {
+      "id": "silent_start",
+      "ok": true,
+      "detail": "silent until the first touch",
+      "blocking": true
+    },
+    {
+      "id": "no_auto_redirect",
+      "ok": true,
+      "detail": "the store never opens on its own",
+      "blocking": true
+    },
+    {
+      "id": "layout",
+      "ok": true,
+      "detail": "everything fits on 5 screens, portrait and landscape",
+      "blocking": true
+    },
+    {
+      "id": "visible",
+      "ok": true,
+      "detail": "the opening screen renders",
+      "blocking": true
+    },
+    {
+      "id": "container",
+      "ok": true,
+      "detail": "waits until visible, pauses when hidden",
+      "blocking": true
+    },
+    {
+      "id": "store_button",
+      "ok": true,
+      "detail": "opens the store with each network's own call",
+      "blocking": true
+    },
+    {
+      "id": "speed",
+      "ok": true,
+      "detail": "95th percentile frame costs 3.3 ms",
+      "blocking": true
+    },
+    {
+      "id": "self_contained",
+      "ok": true,
+      "detail": "no network requests",
+      "blocking": true
+    },
+    {
+      "id": "no_errors",
+      "ok": true,
+      "detail": "no script errors",
+      "blocking": true
+    }
+  ]
+}

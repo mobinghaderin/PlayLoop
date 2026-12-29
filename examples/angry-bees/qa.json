@@ -1,0 +1,117 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "id": "copy",
+      "ok": true,
+      "detail": "no uncleared claims, all lines within limits",
+      "blocking": true
+    },
+    {
+      "id": "size",
+      "ok": true,
+      "detail": "largest package is 164 kB",
+      "blocking": true
+    },
+    {
+      "id": "hazard_code",
+      "ok": true,
+      "detail": "safe, grows with danger, leaves the hero visible",
+      "blocking": true
+    },
+    {
+      "id": "difficulty",
+      "ok": true,
+      "detail": "simulated casual players win 54% in about 26s",
+      "blocking": true
+    },
+    {
+      "id": "playable",
+      "ok": true,
+      "detail": "a bot using real swipes can win",
+      "blocking": true
+    },
+    {
+      "id": "lose_and_retry",
+      "ok": true,
+      "detail": "idle players lose and can retry",
+      "blocking": true
+    },
+    {
+      "id": "silent_start",
+      "ok": true,
+      "detail": "silent until the first touch",
+      "blocking": true
+    },
+    {
+      "id": "no_auto_redirect",
+      "ok": true,
+      "detail": "the store never opens on its own",
+      "blocking": true
+    },
+    {
+      "id": "layout",
+      "ok": true,
+      "detail": "everything fits on 5 screens, portrait and landscape",
+      "blocking": true
+    },
+    {
+      "id": "visible",
+      "ok": true,
+      "detail": "the opening screen renders",
+      "blocking": true
+    },
+    {
+      "id": "container",
+      "ok": true,
+      "detail": "waits until visible, pauses when hidden",
+      "blocking": true
+    },
+    {
+      "id": "store_button",
+      "ok": true,
+      "detail": "opens the store with each network's own call",
+      "blocking": true
+    },
+    {
+      "id": "speed",
+      "ok": true,
+      "detail": "95th percentile frame costs 3.3 ms",
+      "blocking": true
+    },
+    {
+      "id": "self_contained",
+      "ok": true,
+      "detail": "no network requests",
+      "blocking": true
+    },
+    {
+      "id": "no_errors",
+      "ok": true,
+      "detail": "no script errors",
+      "blocking": true
+    }
+  ],
+  "blind_test": {
+    "judge": "qwen2.5vl:7b",
+    "understood": true,
+    "options": [
+      "angry bees",
+      "creeping ice",
+      "fire",
+      "ghosts",
+      "giant octopus",
+      "ice",
+      "lava",
+      "nothing dangerous",
+      "rising lava",
+      "rising tide",
+      "rising water",
+      "sandstorm",
+      "thorny vines"
+    ],
+    "answer": "angry bees",
+    "what_happens": "The character is surrounded by angry bees, which are the danger to the character.",
+    "looks_broken": "nothing dangerous"
+  }
+}
