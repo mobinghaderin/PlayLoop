@@ -23,7 +23,7 @@ SCHEMA = {
 }
 
 
-WATER = {"water", "flood", "flooding", "tide", "wave", "waves", "leak", "leaky", "rain"}
+WATER = {"water", "flood", "flooding", "tide", "tides", "wave", "waves", "leak", "leaky", "rain"}
 
 
 def alike(a: str, b: str) -> bool:
@@ -40,7 +40,8 @@ def comprehension(llm: LLM, frame: bytes, threat: str, others: list[str]) -> dic
     im.thumbnail((512, 768))
     buf = io.BytesIO()
     im.save(buf, "PNG")
-    options = sorted({threat, *(o for o in others if not alike(o, threat)), "nothing dangerous"})
+    # one case for all, so the brief's own threats do not stand out from the decoys
+    options = sorted({o.lower() for o in (threat, *(o for o in others if not alike(o, threat)), "nothing dangerous")})
     ask = "What is happening, and which of these is the danger to the character? Options: " + "; ".join(options)
     answer = parse_json(llm.ask(SYSTEM, ask, schema=SCHEMA, image=buf.getvalue()))
     got = str(answer.get("danger", "")).strip().lower()

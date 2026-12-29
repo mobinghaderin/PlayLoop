@@ -76,3 +76,24 @@ def test_code_is_repaired_then_accepted(browser, scripted):
 def test_endless_loop_is_stopped(browser):
     loop = "function drawHazard(ctx, w, h, t, danger) { for (let i = 0; i < 1; ) { t += 1; } }"
     assert "endless loop" in hazard.check(browser, loop)[0]
+
+
+def test_blind_test_options_give_nothing_away():
+    import io
+
+    from PIL import Image
+
+    from playloop.judge import comprehension
+
+    class Viewer:
+        name = "stub"
+
+        def ask(self, system, ask, **_):
+            self.asked = ask
+            return '{"danger": "Sea Tides", "what_happens": "x", "looks_broken": "no"}'
+
+    frame = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(frame, "PNG")
+    result = comprehension(Viewer(), frame.getvalue(), "Sea Tides", ["Fire", "fire", "Water Drops", "ice"])
+    assert result["options"] == ["fire", "ice", "nothing dangerous", "sea tides"]
+    assert result["understood"]
