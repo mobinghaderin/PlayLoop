@@ -36,7 +36,7 @@
     "ink": "#1b1f3b"
   },
   "hazard_source": "function drawHazard(ctx, w, h, t, danger) {\n  const level = h * (0.95 - danger * 0.42);\n  const edge = (x, k) => level + k * h * 0.045\n    + Math.sin(x / w * 7 + t * 1.3 + k * 2) * h * 0.016\n    + Math.sin(x / w * 15 - t * 1.9 + k) * h * 0.007;\n  const body = (k, top, bottom) => {\n    ctx.beginPath();\n    ctx.moveTo(-10, h + 10);\n    for (let x = -10; x <= w + 20; x += w / 36) ctx.lineTo(x, edge(x, k));\n    ctx.lineTo(w + 20, h + 10);\n    ctx.closePath();\n    const g = ctx.createLinearGradient(0, level, 0, h);\n    g.addColorStop(0, top);\n    g.addColorStop(1, bottom);\n    ctx.fillStyle = g;\n    ctx.fill();\n  };\n  // Heat glow above the surface\n  const glow = ctx.createLinearGradient(0, level - h * 0.16, 0, level + h * 0.02);\n  glow.addColorStop(0, \"rgba(255,150,40,0)\");\n  glow.addColorStop(1, \"rgba(255,150,40,0.4)\");\n  ctx.fillStyle = glow;\n  ctx.fillRect(0, level - h * 0.16, w, h * 0.18);\n  body(0, \"#ffe169\", \"#ff8a1f\");\n  body(0.45, \"#ff9a26\", \"#e0401c\");\n  body(1.5, \"#ee5320\", \"#8f1722\");\n  // Floating crust plates\n  for (let i = 0; i < 6; i++) {\n    const x = ((i * 0.19 + t * 0.018) % 1.15 - 0.07) * w;\n    const y = edge(x, 0.6) + h * 0.008;\n    const s = w * (0.045 + (i % 3) * 0.014);\n    ctx.save();\n    ctx.translate(x, y);\n    ctx.rotate(Math.sin(t * 1.2 + i * 2) * 0.12);\n    ctx.fillStyle = \"#4a1626\";\n    ctx.strokeStyle = \"#ffb13d\";\n    ctx.lineWidth = h * 0.006;\n    ctx.beginPath();\n    ctx.moveTo(-s, 0);\n    ctx.lineTo(-s * 0.55, -s * 0.36);\n    ctx.lineTo(s * 0.4, -s * 0.42);\n    ctx.lineTo(s, -s * 0.05);\n    ctx.lineTo(s * 0.5, s * 0.3);\n    ctx.lineTo(-s * 0.6, s * 0.28);\n    ctx.closePath();\n    ctx.fill();\n    ctx.stroke();\n    ctx.restore();\n  }\n  // Bubbles that swell and pop\n  for (let i = 0; i < 7; i++) {\n    const p = (t * 0.45 + i * 0.37) % 1;\n    const x = ((i * 0.618 + 0.1) % 1) * w;\n    const r = h * 0.032 * Math.sin(p * 3.14) * (0.7 + (i % 3) * 0.3);\n    if (r <= 0) continue;\n    ctx.fillStyle = \"#ffb52e\";\n    ctx.beginPath(); ctx.arc(x, edge(x, 0.3), r, 0, 7); ctx.fill();\n    ctx.fillStyle = \"rgba(255,248,190,0.9)\";\n    ctx.beginPath(); ctx.arc(x - r * 0.3, edge(x, 0.3) - r * 0.35, r * 0.25, 0, 7); ctx.fill();\n  }\n  // Embers\n  for (let i = 0; i < 14; i++) {\n    const p = (t * 0.28 + i * 0.173) % 1;\n    ctx.fillStyle = \"rgba(255,\" + Math.round(210 - p * 120) + \",70,\" + (1 - p) + \")\";\n    ctx.beginPath();\n    ctx.arc(((i * 0.414) % 1) * w + Math.sin(t * 2 + i) * w * 0.025, level - p * h * 0.4, h * 0.006 * (1.4 - p), 0, 7);\n    ctx.fill();\n  }\n}",
-  "background": null,
+  "background": "background.webp",
   "provenance": {
     "concept": {
       "by": "claude-opus-5-6",
@@ -48,7 +48,8 @@
       "accepted": true
     },
     "background": {
-      "by": "code"
+      "by": "SimianLuo/LCM_Dreamshaper_v7",
+      "seed": 1030
     },
     "simulated": {
       "win_rate": 0.495,
