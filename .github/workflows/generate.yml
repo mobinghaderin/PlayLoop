@@ -30,7 +30,7 @@ jobs:
       - run: |
           uv pip install torch --index-url https://download.pytorch.org/whl/cpu
           uv pip install -r requirements-images.txt
-      - run: uv run --no-sync playwright install --with-deps chromium-headless-shell
+      - run: uv run --no-sync playwright install chromium-headless-shell
       - run: curl -fsS localhost:11434/api/pull -d "{\"model\":\"$MODEL\",\"stream\":false}"
       - run: uv run --no-sync playloop make --model "ollama:$MODEL" --images --seed "$SEED" runs/out
       - run: |

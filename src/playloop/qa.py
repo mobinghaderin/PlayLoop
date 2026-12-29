@@ -375,15 +375,17 @@ def inspect(
     add("container", gate, "waits until visible, pauses when hidden")
     add("store_button", cta, "opens the store with each network's own call")
 
-    # --- speed, on the real clock ------------------------------------------------------------
+    # --- speed, on the real clock and a slowed-down CPU ------------------------------------------------------------
     with Session(browser, page_for("web"), "web", virtual=False) as s:
+        # Slow the CPU down four times: test machines are much faster than the phones ads run on.
+        s.page.context.new_cdp_session(s.page).send("Emulation.setCPUThrottlingRate", {"rate": 4})
         s.show()
         s.run(1500)
         frames = sorted(s.get("__pl.frames") or [0])
         p95 = frames[int(len(frames) * 0.95)]
     add(
         "speed",
-        [f"95th percentile frame costs {p95:.0f} ms"] if p95 > 14 else [],
+        [f"95th percentile frame costs {p95:.0f} ms"] if p95 > 16 else [],
         f"95th percentile frame costs {p95:.1f} ms",
     )
 
