@@ -50,8 +50,9 @@ the speed check now runs on a slowed-down CPU. I wrote both the faults and the c
 as designed, not that they catch everything.
 
 **The five ads on the demo page.** All five pass all 15 checks. An open vision model (`qwen2.5vl:7b`), shown only the opening frame
-and a list of possible dangers, picked the right one for all five. The headline is in that frame, so it helped. Their concepts and animation code were written by Claude in a coding
-session that could also see the checks, so they show what the pipeline produces, not how often a model succeeds first time.
+and a list of possible dangers, picked the right one for all five. The headline is in that frame, so it helped.
+Their concepts and animation code were written by Claude in a coding session that could also see the checks, so they show
+what the pipeline produces, not how often a model succeeds first time.
 
 **A small open model, no API keys.** Four runs of `qwen2.5-coder:7b` on free GitHub machines, 20 ads requested:
 
@@ -61,7 +62,8 @@ session that could also see the checks, so they show what the pipeline produces,
 | Its own animation code accepted within 4 tries | 3 of 10, the rest used a library effect |
 | Finished ads that passed the automated checks | 10 of 10 |
 
-Most rejected concepts repeated an earlier one. The checks held the line, but a 7B model is too small for the animation code.
+An earlier round got only 1 usable concept out of 12, before I tightened the prompts and the output format. In this round,
+most rejected concepts repeated an earlier one. The checks held the line, but a 7B model is too small for the animation code.
 
 ## Run it
 
