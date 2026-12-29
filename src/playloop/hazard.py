@@ -25,9 +25,9 @@ It is called every frame, on top of the scene. Do not clear the canvas or paint 
 
 Rules
 - Use only ctx, Math and your own local variables. No Math.random: use Math.sin of an index for variety.
-- The hero stands in the centre with his face at 35% to 55% of the height. At danger 0.4 the threat stays low or at the
+- The hero stands in the centre with his face at 43% to 60% of the height. At danger 0.4 the threat stays low or at the
   edges, so his face is visible. The top 20% of the scene stays mostly clear for the headline.
-- At danger 1 the threat covers roughly half of the scene.
+- At danger 1 the threat covers roughly half of the scene but never fully hides his face.
 - Bold, readable cartoon shapes: layered fills, a lighter edge, some small moving particles.
 - Under 60 lines. Return only the code, with no explanation."""
 
@@ -113,7 +113,7 @@ async ({code, sizes}) => {
       const at = {}; let ms = 0, depth = 0, low = 0;
       for (const d of [0.05, 0.4, 0.7, 1]) for (const t of [0.5, 1.7, 9.3]) { const r = run(w, h, t, d); at[d + '/' + t] = r.px; ms = ms + r.ms / 12; depth = Math.max(depth, Math.abs(r.depth)); low = Math.min(low, r.low); }
       const mean = (d, ...b) => [0.5, 1.7, 9.3].reduce((s, t) => s + box(at[d + '/' + t], w, h, ...b), 0) / 3;
-      out.push({ size: w + 'x' + h, cover: [0.05, 0.4, 0.7, 1].map((d) => mean(d, 0, 0, 1, 1)), face: mean(0.4, 0.38, 0.35, 0.62, 0.55), top: mean(1, 0.1, 0, 0.9, 0.2),
+      out.push({ size: w + 'x' + h, cover: [0.05, 0.4, 0.7, 1].map((d) => mean(d, 0, 0, 1, 1)), face: mean(0.4, 0.38, 0.43, 0.62, 0.6), end: mean(1, 0.38, 0.43, 0.62, 0.6), top: mean(1, 0.1, 0, 0.9, 0.2),
         motion: diff(at['0.7/0.5'], at['0.7/1.7']), flicker: diff(run(w, h, 1.7, 0.7).px, at['0.7/1.7']), ms, depth, low });
     }
     postMessage({out});`;
@@ -149,6 +149,8 @@ def behaviour_problems(result: dict) -> list[str]:
             out.append(f"{where} it hides {hi:.0%} of the scene at danger 1; keep it under 85%")
         if r["face"] > 0.45:
             out.append(f"{where} it hides the hero's face at danger 0.4 ({r['face']:.0%} covered)")
+        if r["end"] > 0.8:
+            out.append(f"{where} it swallows the hero's face at danger 1 ({r['end']:.0%} covered); stop just short of it")
         if r["top"] > 0.45:
             out.append(f"{where} it hides the headline at danger 1 ({r['top']:.0%} of the top band covered)")
         if r["motion"] < 0.01:
